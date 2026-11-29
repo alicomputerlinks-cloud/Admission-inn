@@ -1,0 +1,6 @@
+{
+  "name": "Admission Inn — Study Abroad Portfolio & Client Booking",
+  "description": "Global education consultancy portfolio gallery, destination showcase, and instant consultation booking for Admission Inn.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

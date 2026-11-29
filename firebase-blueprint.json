@@ -1,0 +1,102 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Complete A-to-Z editable configuration for the Admission Inn website, WhatsApp button, services, destinations, and portfolio gallery.",
+      "type": "object",
+      "properties": {
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "tagline": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "heroKicker": { "type": "string", "minLength": 0, "maxLength": 150 },
+        "heroHeadline": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "heroDescription": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "heroImage": { "type": "string", "minLength": 0, "maxLength": 500000 },
+        "phone": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "sessionDuration": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "officeHours": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "footerSubtitle": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "whatsappEnabled": { "type": "boolean" },
+        "whatsappNumber": { "type": "string", "minLength": 0, "maxLength": 30 },
+        "whatsappMessage": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "whatsappLabel": { "type": "string", "minLength": 0, "maxLength": 60 },
+        "autoDriveSync": { "type": "boolean" },
+        "services": { "type": "array" },
+        "destinations": { "type": "array" },
+        "portfolioItems": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": [
+        "companyName",
+        "tagline",
+        "heroKicker",
+        "heroHeadline",
+        "heroDescription",
+        "heroImage",
+        "phone",
+        "sessionDuration",
+        "officeHours",
+        "footerSubtitle",
+        "whatsappEnabled",
+        "whatsappNumber",
+        "whatsappMessage",
+        "whatsappLabel",
+        "autoDriveSync",
+        "services",
+        "destinations",
+        "portfolioItems",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Client consultation booking submitted from the Admission Inn booking form.",
+      "type": "object",
+      "properties": {
+        "reference": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "service": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "destination": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "mode": {
+          "type": "string",
+          "enum": ["In-Office Visit", "Video Call", "Phone Call"]
+        },
+        "dateLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "timeSlot": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 30 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "notes": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Confirmed", "Completed", "Cancelled"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "reference",
+        "service",
+        "destination",
+        "mode",
+        "dateLabel",
+        "timeSlot",
+        "fullName",
+        "phone",
+        "email",
+        "notes",
+        "status",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Publicly readable website configuration editable exclusively by verified admins."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Client consultation bookings; publicly creatable with Pending status, readable/updatable/deletable only by verified admins."
+    }
+  }
+}

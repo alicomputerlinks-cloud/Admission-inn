@@ -1,0 +1,151 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'alicomputerlinks@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+          'companyName', 'tagline', 'heroKicker', 'heroHeadline',
+          'heroDescription', 'heroImage', 'phone', 'sessionDuration',
+          'officeHours', 'footerSubtitle', 'whatsappEnabled',
+          'whatsappNumber', 'whatsappMessage', 'whatsappLabel',
+          'autoDriveSync', 'services', 'destinations', 'portfolioItems',
+          'updatedAt', 'updatedBy'
+        ]) &&
+        data.keys().hasOnly([
+          'companyName', 'tagline', 'heroKicker', 'heroHeadline',
+          'heroDescription', 'heroImage', 'phone', 'sessionDuration',
+          'officeHours', 'footerSubtitle', 'whatsappEnabled',
+          'whatsappNumber', 'whatsappMessage', 'whatsappLabel',
+          'autoDriveSync', 'services', 'destinations', 'portfolioItems',
+          'updatedAt', 'updatedBy'
+        ]) &&
+        data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 100 &&
+        data.tagline is string && data.tagline.size() >= 1 && data.tagline.size() <= 200 &&
+        data.heroKicker is string && data.heroKicker.size() <= 150 &&
+        data.heroHeadline is string && data.heroHeadline.size() >= 1 && data.heroHeadline.size() <= 200 &&
+        data.heroDescription is string && data.heroDescription.size() >= 1 && data.heroDescription.size() <= 1000 &&
+        data.heroImage is string && data.heroImage.size() <= 500000 &&
+        data.phone is string && data.phone.size() >= 1 && data.phone.size() <= 40 &&
+        data.sessionDuration is string && data.sessionDuration.size() >= 1 && data.sessionDuration.size() <= 80 &&
+        data.officeHours is string && data.officeHours.size() >= 1 && data.officeHours.size() <= 120 &&
+        data.footerSubtitle is string && data.footerSubtitle.size() >= 1 && data.footerSubtitle.size() <= 240 &&
+        data.whatsappEnabled is bool &&
+        data.whatsappNumber is string && data.whatsappNumber.size() <= 30 &&
+        data.whatsappMessage is string && data.whatsappMessage.size() <= 400 &&
+        data.whatsappLabel is string && data.whatsappLabel.size() <= 60 &&
+        data.autoDriveSync is bool &&
+        data.services is list && data.services.size() <= 20 && (data.services.size() == 0 || data.services[0] is map) &&
+        data.destinations is list && data.destinations.size() <= 30 && (data.destinations.size() == 0 || data.destinations[0] is map) &&
+        data.portfolioItems is list && data.portfolioItems.size() <= 50 && (data.portfolioItems.size() == 0 || data.portfolioItems[0] is map) &&
+        data.updatedAt is timestamp &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128;
+    }
+
+    function isValidBookingData(data) {
+      return data.keys().hasAll([
+          'reference', 'service', 'destination', 'mode', 'dateLabel',
+          'timeSlot', 'fullName', 'phone', 'email', 'notes', 'status', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'reference', 'service', 'destination', 'mode', 'dateLabel',
+          'timeSlot', 'fullName', 'phone', 'email', 'notes', 'status', 'createdAt'
+        ]) &&
+        data.reference is string && data.reference.size() >= 3 && data.reference.size() <= 40 &&
+        data['service'] is string && data['service'].size() >= 1 && data['service'].size() <= 160 &&
+        data.destination is string && data.destination.size() >= 1 && data.destination.size() <= 160 &&
+        data.mode in ['In-Office Visit', 'Video Call', 'Phone Call'] &&
+        data.dateLabel is string && data.dateLabel.size() >= 1 && data.dateLabel.size() <= 60 &&
+        data.timeSlot is string && data.timeSlot.size() >= 1 && data.timeSlot.size() <= 40 &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
+        data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 30 &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.notes is string && data.notes.size() <= 1000 &&
+        data.status in ['Pending', 'Confirmed', 'Completed', 'Cancelled'] &&
+        data.createdAt is timestamp;
+    }
+
+    // Connection test document for startup verification
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Admin membership lookup (read own record only; never client-writable)
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && (request.auth.uid == adminUid || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // Complete A-to-Z Site Configuration
+    match /siteConfig/{configId} {
+      allow get: if isValidId(configId);
+      allow list: if false;
+      allow create: if isAdmin() &&
+        isValidId(configId) &&
+        isValidSiteConfig(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(configId) &&
+        isValidSiteConfig(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'companyName', 'tagline', 'heroKicker', 'heroHeadline',
+          'heroDescription', 'heroImage', 'phone', 'sessionDuration',
+          'officeHours', 'footerSubtitle', 'whatsappEnabled',
+          'whatsappNumber', 'whatsappMessage', 'whatsappLabel',
+          'autoDriveSync', 'services', 'destinations', 'portfolioItems',
+          'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if isAdmin() && isValidId(configId);
+    }
+
+    // Client Bookings (PII protected: admin-only read/list/update/delete)
+    match /bookings/{bookingId} {
+      allow get: if isAdmin() && isValidId(bookingId);
+      allow list: if isAdmin();
+      allow create: if isValidId(bookingId) &&
+        isValidBookingData(incoming()) &&
+        incoming().status == 'Pending' &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(bookingId) &&
+        isValidBookingData(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'notes', 'dateLabel', 'timeSlot', 'mode', 'destination', 'service'
+        ]);
+      allow delete: if isAdmin() && isValidId(bookingId);
+    }
+  }
+}
