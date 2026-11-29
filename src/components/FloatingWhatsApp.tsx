@@ -27,7 +27,7 @@ export const FloatingWhatsApp: React.FC<FloatingWhatsAppProps> = ({
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`Chat on WhatsApp: ${label || 'WhatsApp'}`}
-      className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 inline-flex items-center gap-2.5 h-12 px-4 sm:px-5 rounded-full bg-[#128C7E] hover:bg-[#0e7468] text-white font-semibold text-sm shadow-lg transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081730] whitespace-nowrap"
+      className="fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-40 inline-flex items-center gap-2.5 h-12 px-4 sm:px-5 rounded-full bg-[#128C7E] hover:bg-[#0e7468] text-white font-semibold text-sm shadow-lg transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081730] whitespace-nowrap"
     >
       <MessageCircle className="w-5 h-5 shrink-0" />
       <span>{label || 'WhatsApp Us'}</span>

@@ -1994,21 +1994,23 @@ export const HiddenAdminPanel: React.FC<HiddenAdminPanelProps> = ({
             </div>
 
             {/* Bottom Save Action Bar */}
-            <div className="bg-white border-t border-slate-200 px-5 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 shrink-0">
-              <div className="text-xs font-medium text-slate-600">
-                {hasUnsavedChanges ? (
-                  <span className="text-amber-700 font-semibold">
-                    You have unsaved A-to-Z edits ready to publish.
+            <div className="bg-white border-t border-slate-200 px-5 sm:px-6 pt-3.5 pb-16 sm:pb-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={handleSaveAll}
+                  className="inline-flex items-center justify-center gap-2 min-h-[42px] px-5 py-2 text-xs font-bold bg-[#F5C808] hover:bg-[#fad634] text-[#081730] rounded-lg transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  <Save className="w-4 h-4" />
+                  <span>
+                    {saving
+                      ? 'Saving...'
+                      : draft.autoDriveSync && driveAccessToken
+                        ? 'Save Live & Sync Drive'
+                        : 'Save Changes to Live Site'}
                   </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1.5 text-emerald-700">
-                    <Check className="w-4 h-4" />
-                    <span>Live site is up to date.</span>
-                  </span>
-                )}
-              </div>
-
-              <div className="flex items-center gap-3">
+                </button>
                 {hasUnsavedChanges && (
                   <button
                     type="button"
@@ -2021,21 +2023,19 @@ export const HiddenAdminPanel: React.FC<HiddenAdminPanelProps> = ({
                     Discard Changes
                   </button>
                 )}
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={handleSaveAll}
-                  className="inline-flex items-center gap-2 min-h-[42px] px-5 py-2 text-xs font-bold bg-[#F5C808] hover:bg-[#fad634] text-[#081730] rounded-lg transition-colors cursor-pointer disabled:opacity-60"
-                >
-                  <Save className="w-4 h-4" />
-                  <span>
-                    {saving
-                      ? 'Saving...'
-                      : draft.autoDriveSync && driveAccessToken
-                        ? 'Save Live & Sync Drive'
-                        : 'Save Changes to Live Site'}
+              </div>
+
+              <div className="text-xs font-medium text-slate-600">
+                {hasUnsavedChanges ? (
+                  <span className="text-amber-700 font-semibold">
+                    You have unsaved A-to-Z edits ready to publish.
                   </span>
-                </button>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 text-emerald-700">
+                    <Check className="w-4 h-4" />
+                    <span>Live site is up to date.</span>
+                  </span>
+                )}
               </div>
             </div>
           </>
